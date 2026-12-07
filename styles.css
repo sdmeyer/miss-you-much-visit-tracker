@@ -33,8 +33,8 @@ body{position:relative;min-height:100vh;min-height:100dvh}
 :root[data-theme=dark] .sun{opacity:.4}
 @media(max-width:639px){.sun{width:360px;height:360px;top:-120px;right:-120px;opacity:.45}}
 @media(prefers-reduced-motion:no-preference){.sun g{transform-origin:260px 260px;animation:spin 240s linear infinite}}
-@media(prefers-reduced-motion:no-preference){.grass{left:-14px;right:-14px;transform-origin:50% 100%;animation:sway 9s ease-in-out infinite alternate;will-change:transform}}
-@keyframes sway{from{transform:skewX(-1.6deg)}to{transform:skewX(1.6deg)}}
+@media(prefers-reduced-motion:no-preference){.grass{left:-24px;right:-24px;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate;will-change:transform}}
+@keyframes sway{from{transform:skewX(-3.2deg)}to{transform:skewX(3.2deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px 230px}
 header{padding:26px 0 6px}
