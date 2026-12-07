@@ -74,8 +74,8 @@ async function load(){
     }
   }
   if(admin){
-    Object.keys(pd).forEach(id=>{contacts[id]={phone:pd[id].phone,address:pd[id].address}});
-    Object.keys(vd).forEach(id=>{vcontacts[id]={phone:vd[id].phone,email:vd[id].email,address:vd[id].address}});
+    Object.keys(pd).forEach(id=>{contacts[id]={phone:pd[id].phone,address:pd[id].address,birthday:pd[id].birthday,comments:pd[id].comments}});
+    Object.keys(vd).forEach(id=>{vcontacts[id]={phone:vd[id].phone,email:vd[id].email,address:vd[id].address,birthday:vd[id].birthday,comments:vd[id].comments}});
   }
   types=[...types].sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:"base"}));
   Object.assign(S,{loading:false,admin,admins,unlocked,vols,people,visits,types,counts,contacts,vcontacts,vd,pd,pwSet});
@@ -103,14 +103,24 @@ function people(){
   const empty=isV?"No volunteers yet.":"No one to visit yet.";
   const hint=S.admin?" Add them from the Admin tab.":" An admin can add them.";
   return seg+`<div class="panel flush"><div class="panel-h"><h2>${isV?"Volunteers":"People to visit"} (${list.length})</h2></div>
-  ${list.length?list.map(o=>{const n=isV?0:Number(S.counts[o.id])||0,c=(isV?S.vcontacts:S.contacts)[o.id]||{},addr=String(c.address||"").trim(),email=String(c.email||"").trim(),digits=String(c.phone||"").replace(/\D/g,"");
+  ${list.length?list.map(o=>{const n=isV?0:Number(S.counts[o.id])||0,c=(isV?S.vcontacts:S.contacts)[o.id]||{},addr=String(c.address||"").trim(),email=String(c.email||"").trim(),digits=String(c.phone||"").replace(/\D/g,""),bday=fmtBday(c.birthday),notes=String(c.comments||"").trim();
   return `<div class="item people"><span class="av">${esc(initials(o.name))}</span><div class="pname"><b>${esc(o.name)}</b>${n?`<div class="note love">God’s love has been shared ${n} ${n===1?"time":"times"}</div>`:""}`
   +(addr?`<div class="note"><span class="ci" aria-hidden="true">🏠</span><a href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">${esc(addr)}</a></div>`:"")
   +(email?`<div class="note"><span class="ci" aria-hidden="true">✉️</span><a href="mailto:${esc(email)}">${esc(email)}</a></div>`:"")
   +(digits?`<div class="note"><span class="ci" aria-hidden="true">📞</span><a href="tel:${esc(digits)}">${esc(fmtPhone(c.phone))}</a></div>`:"")
+  +(bday?`<div class="note"><span class="ci" aria-hidden="true">🎂</span>${esc(bday)}</div>`:"")
+  +(notes?`<div class="note"><span class="ci" aria-hidden="true">📝</span>${esc(notes)}</div>`:"")
   +`</div></div>`}).join(""):`<div class="empty">${empty}${hint}</div>`}</div>`;
 }
 
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function bdayField(id,v){
+  const m=/^(\d\d)-(\d\d)$/.exec(v||""),mo=m?+m[1]:0,da=m?+m[2]:0;
+  return `<div class="field"><label for="${id}m">Birthday</label><div class="row"><select id="${id}m" aria-label="Birthday month"><option value="">Month</option>${MONTHS.map((n,i)=>`<option value="${i+1}" ${mo===i+1?"selected":""}>${n}</option>`).join("")}</select>
+  <select id="${id}d" aria-label="Birthday day"><option value="">Day</option>${Array.from({length:31},(_,i)=>`<option value="${i+1}" ${da===i+1?"selected":""}>${i+1}</option>`).join("")}</select></div></div>`;
+}
+function bdayVal(id){const m=val(id+"m"),d=val(id+"d");return m&&d?String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"):null}
+function fmtBday(v){const m=/^(\d\d)-(\d\d)$/.exec(v||"");return m&&MONTHS[+m[1]-1]?MONTHS[+m[1]-1]+" "+(+m[2]):""}
 function skeleton(){return `<div class="panel" aria-busy="true"><div class="sk" style="width:38%"></div><div class="sk"></div><div class="sk" style="width:72%"></div></div>`}
 
 function login(){return `<div class="panel"><h2>Admin sign in</h2><p class="sum">Enter your admin email and we’ll send you a sign-in link.</p>
@@ -220,6 +230,7 @@ function admin(){
   <div class="field" style="margin-top:16px"><label for="an">Name</label><input id="an" autocomplete="off"></div>
   <div class="row field"><div><label for="ae">Email</label><input id="ae" type="email" inputmode="email"></div><div><label for="ap">Phone</label><input id="ap" type="tel"></div></div>
   <div class="field"><label for="aa">Address</label><input id="aa" autocomplete="off"></div>
+  ${bdayField("ab","")}
   <div class="field"><label for="ac">Comments</label><textarea id="ac"></textarea></div>
   <div class="actions"><button class="btn pri" id="addent">${isV?"Add volunteer":"Add person"}</button></div></div>
   <div class="panel flush"><div class="panel-h"><h2>${isV?"Volunteers":"People to visit"} (${list.length})</h2></div>
@@ -228,10 +239,11 @@ function admin(){
   <div class="field" style="margin-top:0"><label for="en">Name</label><input id="en" autocomplete="off" value="${esc(o.name)}"></div>
   <div class="row field"><div><label for="ee">Email</label><input id="ee" type="email" inputmode="email" value="${esc(p.email)}"></div><div><label for="ep">Phone</label><input id="ep" type="tel" value="${esc(fmtPhone(p.phone))}"></div></div>
   <div class="field"><label for="ea">Address</label><input id="ea" autocomplete="off" value="${esc(p.address)}"></div>
+  ${bdayField("eb",p.birthday)}
   <div class="field"><label for="ec">Comments</label><textarea id="ec">${esc(p.comments)}</textarea></div>
   <div class="actions"><button class="btn pri" data-saveent="${esc(o.id)}">Save changes</button><button class="btn quiet" id="canceledit">Cancel</button></div></div>`;
   const contact=[p.email,fmtPhone(p.phone)].filter(Boolean).map(esc).join(", ");return `<div class="item"><span class="av">${esc(initials(o.name))}</span>
-  <div><b>${esc(o.name)}</b>${contact?`<div class="note">${contact}</div>`:""}${p.address?`<div class="note">${esc(p.address)}</div>`:""}${p.comments?`<div class="note">${esc(p.comments)}</div>`:""}</div>
+  <div><b>${esc(o.name)}</b>${contact?`<div class="note">${contact}</div>`:""}${p.address?`<div class="note">${esc(p.address)}</div>`:""}${p.birthday?`<div class="note">🎂 ${esc(fmtBday(p.birthday))}</div>`:""}${p.comments?`<div class="note">${esc(p.comments)}</div>`:""}</div>
   <div class="acts"><button class="btn quiet sm" data-edit="${esc(o.id)}" aria-label="Edit ${esc(o.name)}" title="Edit">${ic("edit")}</button>
   <button class="btn quiet danger sm" data-delent="${esc(o.id)}" aria-label="Remove ${esc(o.name)}" title="Remove">${ic("trash")}</button></div></div>`}).join(""):`<div class="empty">${isV?"No volunteers yet. Add the first one above.":"No one to visit yet. Add the first person above."}</div>`}</div>`;
 }
@@ -281,7 +293,7 @@ document.addEventListener("click",async e=>{
       r=await sb.from(isV?"volunteers":"people").insert({name}).select("id").single();
       if(r.error)throw r.error;
       const d=isV?{volunteer_id:r.data.id,address:val("aa").trim()}:{person_id:r.data.id,address:val("aa").trim()};
-      Object.assign(d,{email:val("ae").trim(),phone:val("ap").trim(),comments:val("ac").trim()});
+      Object.assign(d,{email:val("ae").trim(),phone:val("ap").trim(),birthday:bdayVal("ab"),comments:val("ac").trim()});
       r=await sb.from(isV?"volunteer_details":"person_details").insert(d);
       if(r.error)throw r.error;
       await load();toast(name+" added.");
@@ -319,7 +331,7 @@ document.addEventListener("click",async e=>{
       r=await sb.from(isV?"volunteers":"people").update({name}).eq("id",id);
       if(r.error)throw r.error;
       const d=isV?{volunteer_id:id,address:val("ea").trim()}:{person_id:id,address:val("ea").trim()};
-      Object.assign(d,{email:val("ee").trim(),phone:fmtPhone(val("ep")),comments:val("ec").trim()});
+      Object.assign(d,{email:val("ee").trim(),phone:fmtPhone(val("ep")),birthday:bdayVal("eb"),comments:val("ec").trim()});
       r=await sb.from(isV?"volunteer_details":"person_details").upsert(d,{onConflict:isV?"volunteer_id":"person_id"});
       if(r.error)throw r.error;
       if(old&&old.name!==name){
