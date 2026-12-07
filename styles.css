@@ -113,7 +113,11 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--ring);border-col
 .item.editing h3,.visit.editing h3{margin-bottom:14px}
 .item.typ{grid-template-columns:1fr auto;align-items:center}
 .item .acts .btn,.visit .acts .btn{padding:4px 8px}
-.pname .note .ci{display:inline-block;width:1.4em;text-align:center;margin-right:2px}
+.pname .note{display:flex;align-items:flex-start;gap:6px}
+.pname .note .ci{flex:none;display:inline-flex;width:1.1em;margin-top:.22em}
+.ci .ic{width:1.1em;height:1.1em;color:var(--acc)}
+.ti{width:1.05em;height:1.05em;vertical-align:-.16em;color:var(--acc)}
+.vtype .ti{color:inherit}
 .pname .note a{color:inherit;text-underline-offset:2px}
 .pname .note.love{color:var(--acc);font-weight:500}
 .vtype{display:inline-block;margin:0 2px 2px 0;padding:1px 10px;border-radius:999px;background:var(--tint);color:var(--acc-d);font-weight:600;font-size:.88rem;line-height:1.5}

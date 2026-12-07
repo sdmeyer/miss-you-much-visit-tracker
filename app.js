@@ -18,7 +18,23 @@ const IC={
   trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
   lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  pin:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" />',
+  mail:'<rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />',
+  cake:'<path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" /><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" /><path d="M2 21h20" /><path d="M7 8v3" /><path d="M12 8v3" /><path d="M17 8v3" /><path d="M7 4h.01" /><path d="M12 4h.01" /><path d="M17 4h.01" />',
+  note:'<path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z" /><path d="M15 3v4a2 2 0 0 0 2 2h4" />',
+  hospital:'<path d="M12 6v4" /><path d="M14 14h-4" /><path d="M14 18h-4" /><path d="M14 8h-4" /><path d="M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2" /><path d="M18 22V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v18" />',
+  building:'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />',
+  house:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />',
+  pray:'<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9" /><path d="m2 15 6 6" /><path d="M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z" />',
+  meal:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />',
+  basket:'<path d="m15 11-1 9" /><path d="m19 11-4-7" /><path d="M2 11h20" /><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" /><path d="M4.5 15.5h15" /><path d="m5 11 4-7" /><path d="m9 11 1 9" />',
+  car:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" />',
+  flower:'<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /><circle cx="12" cy="8" r="2" /><path d="M12 10v12" /><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" />',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13" /><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />',
+  church:'<path d="M10 9h4" /><path d="M12 7v5" /><path d="M14 22v-4a2 2 0 0 0-4 0v4" /><path d="M18 22V5.618a1 1 0 0 0-.553-.894l-4.553-2.277a2 2 0 0 0-1.788 0L6.553 4.724A1 1 0 0 0 6 5.618V22" /><path d="m18 7 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.618a1 1 0 0 1 .553-.894L6 7" />',
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />'
 };
 const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
@@ -26,9 +42,9 @@ const initials=n=>String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const todayLocal=()=>ymd(new Date());
 // Icon for a visit type, chosen by keywords in its name. First match wins; anything else gets a heart.
-const TYPE_ICONS=[[/birthday|bday|cake/i,"🎂"],[/hospital|surgery|clinic|emergency/i,"🏥"],[/nursing|assisted|rehab|facility/i,"🏢"],[/\b(home|house)/i,"🏠"],[/phone|\bcall|\btext\b/i,"📞"],[/pray/i,"🙏"],[/\bcard|letter|mail|\bnote/i,"💌"],[/meal|food|lunch|dinner|breakfast|cook|\bbak(e|ing)|casserole/i,"🍲"],[/errand|shop|grocer|pick ?up|deliver/i,"🛒"],[/\bride\b|\bdrive|transport/i,"🚗"],[/flower/i,"💐"],[/gift/i,"🎁"],[/church|service|worship|communion/i,"⛪"]];
-const typeIcon=n=>{const s=String(n||"");for(const [re,i] of TYPE_ICONS)if(re.test(s))return i;return "💛"};
-const typeText=n=>typeIcon(n)+" "+n;
+const TYPE_ICONS=[[/birthday|bday|cake/i,"cake"],[/hospital|surgery|clinic|emergency/i,"hospital"],[/nursing|assisted|rehab|facility/i,"building"],[/\b(home|house)/i,"house"],[/phone|\bcall|\btext\b/i,"phone"],[/pray/i,"pray"],[/\bcard|letter|mail|\bnote/i,"mail"],[/meal|food|lunch|dinner|breakfast|cook|\bbak(e|ing)|casserole/i,"meal"],[/errand|shop|grocer|pick ?up|deliver/i,"basket"],[/\bride\b|\bdrive|transport/i,"car"],[/flower/i,"flower"],[/gift/i,"gift"],[/church|service|worship|communion/i,"church"]];
+const typeIcon=n=>{const s=String(n||"");for(const [re,i] of TYPE_ICONS)if(re.test(s))return ic(i,"ti");return ic("heart","ti")};
+const typeText=n=>n;
 const fmtPhone=s=>{const raw=String(s||"").trim(),d=raw.replace(/\D/g,""),n=d.length===11&&d[0]==="1"?d.slice(1):d;return n.length===10?n.slice(0,3)+"-"+n.slice(3,6)+"-"+n.slice(6):raw};
 const typePhone=s=>{if(/[a-z]/i.test(s))return s;let d=s.replace(/\D/g,"");if(d.length>10&&d[0]==="1")d=d.slice(1);d=d.slice(0,10);return d.length>6?d.slice(0,3)+"-"+d.slice(3,6)+"-"+d.slice(6):d.length>3?d.slice(0,3)+"-"+d.slice(3):d};
 const dparts=s=>{const x=new Date(s+"T12:00:00");return isNaN(x)?{mon:"",day:s,month:""}:{mon:x.toLocaleString("en-US",{month:"short"}),day:x.getDate(),month:x.toLocaleString("en-US",{month:"long",year:"numeric"})}};
@@ -105,11 +121,11 @@ function people(){
   return seg+`<div class="panel flush"><div class="panel-h"><h2>${isV?"Volunteers":"People to visit"} (${list.length})</h2></div>
   ${list.length?list.map(o=>{const n=isV?0:Number(S.counts[o.id])||0,c=(isV?S.vcontacts:S.contacts)[o.id]||{},addr=String(c.address||"").trim(),email=String(c.email||"").trim(),digits=String(c.phone||"").replace(/\D/g,""),bday=fmtBday(c.birthday),notes=String(c.comments||"").trim();
   return `<div class="item people"><span class="av">${esc(initials(o.name))}</span><div class="pname"><b>${esc(o.name)}</b>${n?`<div class="note love">God’s love has been shared ${n} ${n===1?"time":"times"}</div>`:""}`
-  +(addr?`<div class="note"><span class="ci" aria-hidden="true">🏠</span><a href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">${esc(addr)}</a></div>`:"")
-  +(email?`<div class="note"><span class="ci" aria-hidden="true">✉️</span><a href="mailto:${esc(email)}">${esc(email)}</a></div>`:"")
-  +(digits?`<div class="note"><span class="ci" aria-hidden="true">📞</span><a href="tel:${esc(digits)}">${esc(fmtPhone(c.phone))}</a></div>`:"")
-  +(bday?`<div class="note"><span class="ci" aria-hidden="true">🎂</span>${esc(bday)}</div>`:"")
-  +(notes?`<div class="note"><span class="ci" aria-hidden="true">📝</span>${esc(notes)}</div>`:"")
+  +(addr?`<div class="note"><span class="ci" aria-hidden="true">${ic("pin")}</span><a href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">${esc(addr)}</a></div>`:"")
+  +(email?`<div class="note"><span class="ci" aria-hidden="true">${ic("mail")}</span><a href="mailto:${esc(email)}">${esc(email)}</a></div>`:"")
+  +(digits?`<div class="note"><span class="ci" aria-hidden="true">${ic("phone")}</span><a href="tel:${esc(digits)}">${esc(fmtPhone(c.phone))}</a></div>`:"")
+  +(bday?`<div class="note"><span class="ci" aria-hidden="true">${ic("cake")}</span>${esc(bday)}</div>`:"")
+  +(notes?`<div class="note"><span class="ci" aria-hidden="true">${ic("note")}</span>${esc(notes)}</div>`:"")
   +`</div></div>`}).join(""):`<div class="empty">${empty}${hint}</div>`}</div>`;
 }
 
@@ -243,7 +259,7 @@ function admin(){
   <div class="field"><label for="ec">Comments</label><textarea id="ec">${esc(p.comments)}</textarea></div>
   <div class="actions"><button class="btn pri" data-saveent="${esc(o.id)}">Save changes</button><button class="btn quiet" id="canceledit">Cancel</button></div></div>`;
   const contact=[p.email,fmtPhone(p.phone)].filter(Boolean).map(esc).join(", ");return `<div class="item"><span class="av">${esc(initials(o.name))}</span>
-  <div><b>${esc(o.name)}</b>${contact?`<div class="note">${contact}</div>`:""}${p.address?`<div class="note">${esc(p.address)}</div>`:""}${p.birthday?`<div class="note">🎂 ${esc(fmtBday(p.birthday))}</div>`:""}${p.comments?`<div class="note">${esc(p.comments)}</div>`:""}</div>
+  <div><b>${esc(o.name)}</b>${contact?`<div class="note">${contact}</div>`:""}${p.address?`<div class="note">${esc(p.address)}</div>`:""}${p.birthday?`<div class="note">${ic("cake","ti")} ${esc(fmtBday(p.birthday))}</div>`:""}${p.comments?`<div class="note">${esc(p.comments)}</div>`:""}</div>
   <div class="acts"><button class="btn quiet sm" data-edit="${esc(o.id)}" aria-label="Edit ${esc(o.name)}" title="Edit">${ic("edit")}</button>
   <button class="btn quiet danger sm" data-delent="${esc(o.id)}" aria-label="Remove ${esc(o.name)}" title="Remove">${ic("trash")}</button></div></div>`}).join(""):`<div class="empty">${isV?"No volunteers yet. Add the first one above.":"No one to visit yet. Add the first person above."}</div>`}</div>`;
 }
