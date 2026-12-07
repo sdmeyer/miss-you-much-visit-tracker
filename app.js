@@ -34,8 +34,14 @@ const IC={
   flower:'<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /><circle cx="12" cy="8" r="2" /><path d="M12 10v12" /><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" />',
   gift:'<rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13" /><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />',
   church:'<path d="M10 9h4" /><path d="M12 7v5" /><path d="M14 22v-4a2 2 0 0 0-4 0v4" /><path d="M18 22V5.618a1 1 0 0 0-.553-.894l-4.553-2.277a2 2 0 0 0-1.788 0L6.553 4.724A1 1 0 0 0 6 5.618V22" /><path d="m18 7 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.618a1 1 0 0 1 .553-.894L6 7" />',
-  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />'
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />',
+  sun:'<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />'
 };
+const THEME_KEY="mymm_theme";
+const isDark=()=>{const t=document.documentElement.getAttribute("data-theme");return t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
+const setTheme=t=>{document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem(THEME_KEY,t)}catch(e){}
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#0d0d0d":"#f6f6f6"};
 const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
 const initials=n=>String(n).trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase()||"?";
@@ -109,6 +115,8 @@ function render(){
   document.getElementById("status").innerHTML=S.user&&!S.admin&&!S.loading?`<div class="banner">You’re signed in as ${esc(S.user.email)}, but that email isn’t on the admin list. Ask an admin to add it.</div>`:"";
   const foot=[];
   foot.push(S.user?`<span>${esc(S.user.email)}</span><a href="#" id="signout">Sign out</a>`:`<a href="#" id="gologin">Admin sign in</a>`);
+  const dark=isDark();
+  foot.push(`<a href="#" id="theme" aria-label="Switch to ${dark?"light":"dark"} theme">${ic(dark?"sun":"moon")}${dark?"Light":"Dark"} theme</a>`);
   document.getElementById("foot").innerHTML=foot.join("");
   document.getElementById("main").innerHTML=S.tab==="login"?login():S.loading?skeleton():locked?unlock():S.tab==="sched"?sched():S.tab==="dash"?dash():S.tab==="people"?people():admin();
 }
@@ -268,6 +276,7 @@ document.addEventListener("click",async e=>{
   if(e.target.id==="sd"&&e.target.showPicker){try{e.target.showPicker()}catch(_){}}
   const a=e.target.closest("a");
   if(a&&a.id==="gologin"){e.preventDefault();S.tab="login";return render()}
+  if(a&&a.id==="theme"){e.preventDefault();setTheme(isDark()?"light":"dark");return render()}
   if(a&&a.id==="signout"){e.preventDefault();await sb.auth.signOut();return}
   const t=e.target.closest("button");if(!t)return;
   if(t.id==="cancellogin"){S.tab="dash";return render()}
