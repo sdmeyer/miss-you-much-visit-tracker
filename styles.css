@@ -154,10 +154,10 @@ dialog::backdrop{background:rgba(10,14,30,.5)}
 dialog p{color:var(--mute);margin-top:6px}
 .dact{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
 
-.item.ann{grid-template-columns:58px 1fr;align-items:center}
-.linkbtn{background:none;border:0;padding:0;margin:0;font:700 1.05rem/1.35 var(--sans);color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.item.ann{grid-template-columns:58px minmax(0,1fr);align-items:center}
+.linkbtn{display:block;max-width:100%;overflow-wrap:anywhere;white-space:normal;background:none;border:0;padding:0;margin:0;font:700 1.05rem/1.35 var(--sans);color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .linkbtn:hover{color:var(--acc);text-decoration-color:var(--acc)}
-.cta{display:inline-flex;align-items:center;gap:2px;margin-top:6px;background:none;border:0;padding:6px 0;font:700 .92rem var(--sans);color:var(--acc);cursor:pointer}
+.cta{display:flex;width:fit-content;align-items:center;gap:2px;margin-top:6px;background:none;border:0;padding:6px 0;font:700 .92rem var(--sans);color:var(--acc);cursor:pointer}
 .cta .ic{width:1.15em;height:1.15em}
 .linkbtn:focus-visible,.cta:focus-visible{outline:3px solid var(--ring);outline-offset:2px;border-radius:6px}
 .adate{margin:6px 0 0;color:var(--mute);font-weight:600;font-size:.92rem}
