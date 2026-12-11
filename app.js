@@ -9,7 +9,7 @@ const val=id=>document.getElementById(id).value;
 const PW_KEY="mymm_passcode";
 const store=v=>{try{v?localStorage.setItem(PW_KEY,v):localStorage.removeItem(PW_KEY)}catch(e){}};
 const stored=()=>{try{return localStorage.getItem(PW_KEY)||""}catch(e){return ""}};
-const S={loading:true,tab:"dash",sub:"vol",psub:"vol",editing:null,editingVisit:null,types:[],counts:{},contacts:{},vcontacts:{},user:null,admin:false,unlocked:false,pass:stored(),pwSet:false,vols:[],people:[],vd:{},pd:{},visits:[],admins:[],fv:"",fp:"",days:30};
+const S={loading:true,tab:"dash",sub:"vol",psub:"vol",editing:null,editingVisit:null,types:[],counts:{},contacts:{},vcontacts:{},user:null,admin:false,unlocked:false,pass:stored(),pwSet:false,vols:[],people:[],vd:{},pd:{},visits:[],admins:[],fv:"",fp:"",days:30,anns:[],annOpen:null};
 
 const IC={
   hist:'<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/>',
@@ -36,6 +36,9 @@ const IC={
   church:'<path d="M10 9h4" /><path d="M12 7v5" /><path d="M14 22v-4a2 2 0 0 0-4 0v4" /><path d="M18 22V5.618a1 1 0 0 0-.553-.894l-4.553-2.277a2 2 0 0 0-1.788 0L6.553 4.724A1 1 0 0 0 6 5.618V22" /><path d="m18 7 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9.618a1 1 0 0 1 .553-.894L6 7" />',
   heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />',
   sun:'<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />',
+  megaphone:'<path d="m3 11 18-5v12L3 14v-3z" /><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />',
+  back:'<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',
+  chev:'<path d="m9 18 6-6-6-6" />',
   moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />'
 };
 const THEME_KEY="mymm_theme";
@@ -69,13 +72,13 @@ function ask(title,msg,ok,danger){
 }
 
 async function load(){
-  let admin=false,admins=[],unlocked=false,vols=[],people=[],visits=[],types=[],counts={},contacts={},vcontacts={},vd={},pd={},pwSet=false,note=null;
+  let admin=false,admins=[],unlocked=false,vols=[],people=[],visits=[],types=[],anns=[],counts={},contacts={},vcontacts={},vd={},pd={},pwSet=false,note=null;
   if(S.user){
     const a=await sb.from("admins").select("email").order("email");
     admins=a.data||[];admin=admins.length>0;
   }
   if(admin){
-    const [v,p,vdr,pdr,vis,pw,vt,vc]=await Promise.all([
+    const [v,p,vdr,pdr,vis,pw,vt,vc,an]=await Promise.all([
       sb.from("volunteers").select("id,name").order("name"),
       sb.from("people").select("id,name").order("name"),
       sb.from("volunteer_details").select("*"),
@@ -83,16 +86,17 @@ async function load(){
       sb.from("visits").select("*").order("visit_date",{ascending:false}).limit(500),
       sb.rpc("passcode_is_set"),
       sb.from("visit_types").select("id,name"),
-      sb.rpc("get_visit_counts",{p:""})]);
-    vols=v.data||[];people=p.data||[];visits=vis.data||[];pwSet=pw.data===true;types=vt.data||[];counts=vc.data||{};
+      sb.rpc("get_visit_counts",{p:""}),
+      sb.from("announcements").select("*").order("ann_date",{ascending:false}).order("created_at",{ascending:false})]);
+    vols=v.data||[];people=p.data||[];visits=vis.data||[];pwSet=pw.data===true;types=vt.data||[];counts=vc.data||{};anns=an.data||[];
     (vdr.data||[]).forEach(r=>vd[r.volunteer_id]=r);
     (pdr.data||[]).forEach(r=>pd[r.person_id]=r);
   }else if(S.pass){
-    const [l,vis,vc,pc,vcon]=await Promise.all([sb.rpc("get_lists",{p:S.pass}),sb.rpc("get_visits",{p:S.pass}),sb.rpc("get_visit_counts",{p:S.pass}),sb.rpc("get_person_contacts",{p:S.pass}),sb.rpc("get_volunteer_contacts",{p:S.pass})]);
+    const [l,vis,vc,pc,vcon,an]=await Promise.all([sb.rpc("get_lists",{p:S.pass}),sb.rpc("get_visits",{p:S.pass}),sb.rpc("get_visit_counts",{p:S.pass}),sb.rpc("get_person_contacts",{p:S.pass}),sb.rpc("get_volunteer_contacts",{p:S.pass}),sb.rpc("get_announcements",{p:S.pass})]);
     if(l.error||vis.error){
       if(/Incorrect passcode/i.test((l.error||vis.error).message||"")){S.pass="";store("");note="The passcode has changed. Enter the new one to continue."}
     }else{
-      unlocked=true;vols=(l.data&&l.data.volunteers)||[];people=(l.data&&l.data.people)||[];visits=vis.data||[];types=(l.data&&l.data.types)||[];counts=vc.data||{};contacts=pc.data||{};vcontacts=vcon.data||{};
+      unlocked=true;vols=(l.data&&l.data.volunteers)||[];people=(l.data&&l.data.people)||[];visits=vis.data||[];types=(l.data&&l.data.types)||[];counts=vc.data||{};contacts=pc.data||{};vcontacts=vcon.data||{};anns=an.data||[];
     }
   }
   if(admin){
@@ -100,7 +104,7 @@ async function load(){
     Object.keys(vd).forEach(id=>{vcontacts[id]={phone:vd[id].phone,email:vd[id].email,address:vd[id].address,birthday:vd[id].birthday,comments:vd[id].comments}});
   }
   types=[...types].sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:"base"}));
-  Object.assign(S,{loading:false,admin,admins,unlocked,vols,people,visits,types,counts,contacts,vcontacts,vd,pd,pwSet});
+  Object.assign(S,{loading:false,admin,admins,unlocked,vols,people,visits,types,anns,counts,contacts,vcontacts,vd,pd,pwSet});
   render();
   if(note)toast(note,true);
 }
@@ -108,7 +112,7 @@ async function load(){
 function render(){
   const locked=!S.admin&&!S.unlocked;
   const tabs=[];
-  if(!locked){tabs.push(["dash","Recent","hist"],["sched","Connect","cal"],["people","People","users"]);if(S.admin)tabs.push(["admin","Admin","shield"])}
+  if(!locked){tabs.push(["dash","Recent","hist"],["ann","News","megaphone"],["sched","Connect","cal"],["people","People","users"]);if(S.admin)tabs.push(["admin","Admin","shield"])}
   if(S.tab!=="login"&&!locked&&!tabs.some(t=>t[0]===S.tab))S.tab="dash";
   document.body.classList.toggle("hasnav",tabs.length>0);
   document.getElementById("nav").innerHTML=tabs.map(([k,l,i])=>`<button data-t="${k}" class="${S.tab===k?"on":""}" ${S.tab===k?'aria-current="page"':""}>${ic(i)}<span>${l}</span></button>`).join("");
@@ -118,7 +122,7 @@ function render(){
   const dark=isDark();
   foot.push(`<a href="#" id="theme" aria-label="Switch to ${dark?"light":"dark"} theme">${ic(dark?"sun":"moon")}${dark?"Light":"Dark"} theme</a>`);
   document.getElementById("foot").innerHTML=foot.join("");
-  document.getElementById("main").innerHTML=S.tab==="login"?login():S.loading?skeleton():locked?unlock():S.tab==="sched"?sched():S.tab==="dash"?dash():S.tab==="people"?people():admin();
+  document.getElementById("main").innerHTML=S.tab==="login"?login():S.loading?skeleton():locked?unlock():S.tab==="sched"?sched():S.tab==="dash"?dash():S.tab==="ann"?announcements():S.tab==="people"?people():admin();
 }
 
 function people(){
@@ -222,8 +226,41 @@ function dash(){
   ${S.fv||S.fp?`<button class="btn quiet" id="clearf">Clear</button>`:"<span></span>"}</div>${body}</div>`;
 }
 
+const linkify=s=>esc(s).replace(/(https?:\/\/[^\s<]*[^\s<.,;:!?)\]])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+const longDate=s=>{const x=new Date(s+"T12:00:00");return isNaN(x)?String(s):x.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})};
+function announcements(){
+  const open=S.annOpen&&S.anns.find(a=>a.id===S.annOpen);
+  if(open)return `<div class="panel"><button class="btn quiet back" data-annback>${ic("back")} All news</button>
+  <p class="adate">${esc(longDate(open.ann_date))}</p><h2 class="atitle">${esc(open.subject)}</h2>
+  ${open.body&&open.body.trim()?`<div class="annbody">${linkify(open.body)}</div>`:`<p class="sum">No further details.</p>`}
+  <div class="actions"><button class="btn" data-annback>${ic("back")} All news</button></div></div>`;
+  let last="";
+  const rows=S.anns.map(a=>{
+    const d=dparts(a.ann_date),head=d.month!==last?`<div class="month">${esc(d.month)}</div>`:"";last=d.month;
+    const pre=String(a.body||"").replace(/\s+/g," ").trim();
+    return head+`<div class="item ann"><div class="dchip" aria-hidden="true"><div><i>${esc(d.mon)}</i><b>${esc(d.day)}</b></div></div>
+    <div><button class="linkbtn" data-ann="${esc(a.id)}">${esc(a.subject)}</button>${pre?`<div class="note clamp">${esc(pre)}</div>`:""}
+    <button class="cta" data-ann="${esc(a.id)}" aria-label="Read news: ${esc(a.subject)}">Read more ${ic("chev")}</button></div></div>`}).join("");
+  return `<div class="panel flush"><div class="panel-h"><h2>News</h2></div>${rows||`<div class="empty">No news yet.</div>`}</div>`;
+}
 function admin(){
-  const sub=`<div class="seg">${[["vol","Volunteers"],["per","People to visit"],["types","Visit types"],["adm","Admins"],["pw","Passcode"]].map(([k,l])=>`<button class="btn sm ${S.sub===k?"on":""}" data-sub="${k}">${l}</button>`).join("")}</div>`;
+  const sub=`<div class="seg">${[["vol","Volunteers"],["per","People to visit"],["ann","News"],["types","Visit types"],["adm","Admins"],["pw","Passcode"]].map(([k,l])=>`<button class="btn sm ${S.sub===k?"on":""}" data-sub="${k}">${l}</button>`).join("")}</div>`;
+  if(S.sub==="ann")return sub+`<div class="panel"><h2>Post news</h2>
+  <p class="sum">Volunteers see these on the News tab, newest first, grouped by month.</p>
+  <div class="field" style="margin-top:16px"><label for="nad">Date</label><input id="nad" type="date" value="${todayLocal()}"></div>
+  <div class="field"><label for="nas">Subject</label><input id="nas" maxlength="150" autocomplete="off"></div>
+  <div class="field"><label for="nam">Message</label><textarea id="nam" maxlength="10000" style="min-height:160px"></textarea></div>
+  <div class="actions"><button class="btn pri" id="addann">Post news</button></div></div>
+  <div class="panel flush"><div class="panel-h"><h2>News (${S.anns.length})</h2></div>
+  ${S.anns.length?S.anns.map(a=>S.editing===a.id?`<div class="item editing"><h3>Edit news</h3>
+  <div class="field" style="margin-top:0"><label for="ead">Date</label><input id="ead" type="date" value="${esc(a.ann_date)}"></div>
+  <div class="field"><label for="eas">Subject</label><input id="eas" maxlength="150" autocomplete="off" value="${esc(a.subject)}"></div>
+  <div class="field"><label for="eam">Message</label><textarea id="eam" maxlength="10000" style="min-height:160px">${esc(a.body)}</textarea></div>
+  <div class="actions"><button class="btn pri" data-saveann="${esc(a.id)}">Save changes</button><button class="btn quiet" id="canceledit">Cancel</button></div></div>`
+  :`<div class="item typ"><div><b>${esc(a.subject)}</b><div class="note">${esc(longDate(a.ann_date))}</div></div>
+  <div class="acts"><button class="btn quiet sm" data-edit="${esc(a.id)}" aria-label="Edit ${esc(a.subject)}" title="Edit">${ic("edit")}</button>
+  <button class="btn quiet danger sm" data-delann="${esc(a.id)}" aria-label="Delete ${esc(a.subject)}" title="Delete">${ic("trash")}</button></div></div>`).join("")
+  :`<div class="empty">No news yet.</div>`}</div>`;
   if(S.sub==="types")return sub+`<div class="panel"><h2>Add a visit type</h2>
   <p class="sum">Volunteers choose from these on the Connect form, for example Hospital visit or Phone call.</p>
   <div class="field" style="margin-top:16px"><label for="nt">Name</label><input id="nt" maxlength="80" autocomplete="off"></div>
@@ -282,9 +319,11 @@ document.addEventListener("click",async e=>{
   if(t.id==="cancellogin"){S.tab="dash";return render()}
   if(t.id==="clearf"){S.fv="";S.fp="";return render()}
   if(t.dataset.days!==undefined){S.days=Number(t.dataset.days);return render()}
-  if(t.dataset.t){S.tab=t.dataset.t;S.editing=null;S.editingVisit=null;return render()}
+  if(t.dataset.t){S.tab=t.dataset.t;S.editing=null;S.editingVisit=null;S.annOpen=null;return render()}
+  if(t.dataset.ann){S.annOpen=t.dataset.ann;render();return window.scrollTo(0,0)}
+  if(t.dataset.annback!==undefined){S.annOpen=null;render();return window.scrollTo(0,0)}
   if(t.dataset.sub){S.sub=t.dataset.sub;S.editing=null;return render()}
-  if(t.dataset.edit){S.editing=t.dataset.edit;render();const f=document.getElementById("en")||document.getElementById("etn");if(f)f.focus();return}
+  if(t.dataset.edit){S.editing=t.dataset.edit;render();const f=document.getElementById("en")||document.getElementById("etn")||document.getElementById("eas");if(f)f.focus();return}
   if(t.dataset.editvisit){S.editingVisit=t.dataset.editvisit;return render()}
   if(t.id==="canceledit"){S.editing=null;S.editingVisit=null;return render()}
   if(t.dataset.psub){S.psub=t.dataset.psub;return render()}
@@ -322,6 +361,23 @@ document.addEventListener("click",async e=>{
       r=await sb.from(isV?"volunteer_details":"person_details").insert(d);
       if(r.error)throw r.error;
       await load();toast(name+" added.");
+    }else if(t.id==="addann"){
+      const d=val("nad"),subject=val("nas").trim();
+      if(!d)return toast("Choose a date.",true);if(!subject)return toast("Enter a subject.",true);
+      r=await sb.from("announcements").insert({ann_date:d,subject,body:val("nam").trim()});
+      if(r.error)throw r.error;
+      await load();toast("News posted.");
+    }else if(t.dataset.saveann){
+      const id=t.dataset.saveann,d=val("ead"),subject=val("eas").trim();
+      if(!d)return toast("Choose a date.",true);if(!subject)return toast("Enter a subject.",true);
+      r=await sb.from("announcements").update({ann_date:d,subject,body:val("eam").trim()}).eq("id",id);
+      if(r.error)throw r.error;
+      S.editing=null;await load();toast("Changes saved.");
+    }else if(t.dataset.delann){
+      const who=S.anns.find(a=>a.id===t.dataset.delann);
+      if(!await ask("Delete this news item?",(who?"“"+who.subject+"” is":"It is")+" removed for everyone.","Delete news",true))return;
+      r=await sb.from("announcements").delete().eq("id",t.dataset.delann);
+      if(r.error)throw r.error;await load();toast("News deleted.");
     }else if(t.id==="addtype"){
       const name=val("nt").trim();if(!name)return toast("Enter a name for the visit type.",true);
       if(S.types.some(o=>o.name.toLowerCase()===name.toLowerCase()))return toast("“"+name+"” is already on the list.",true);
