@@ -9,7 +9,7 @@ const val=id=>document.getElementById(id).value;
 const PW_KEY="mymm_passcode";
 const store=v=>{try{v?localStorage.setItem(PW_KEY,v):localStorage.removeItem(PW_KEY)}catch(e){}};
 const stored=()=>{try{return localStorage.getItem(PW_KEY)||""}catch(e){return ""}};
-const S={loading:true,tab:"dash",sub:"vol",psub:"vol",editing:null,editingVisit:null,types:[],counts:{},contacts:{},vcontacts:{},user:null,admin:false,unlocked:false,pass:stored(),pwSet:false,vols:[],people:[],vd:{},pd:{},visits:[],admins:[],fv:"",fp:"",days:30,anns:[],annOpen:null};
+const S={loading:true,tab:"dash",sub:"vol",psub:"vol",editing:null,editingVisit:null,types:[],counts:{},contacts:{},vcontacts:{},user:null,admin:false,unlocked:false,pass:stored(),pwSet:false,vols:[],people:[],vd:{},pd:{},visits:[],admins:[],fv:"",fp:"",ft:"",more:false,days:30,anns:[],annOpen:null};
 
 const IC={
   hist:'<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/>',
@@ -39,6 +39,8 @@ const IC={
   megaphone:'<path d="m3 11 18-5v12L3 14v-3z" /><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />',
   back:'<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',
   chev:'<path d="m9 18 6-6-6-6" />',
+  down:'<path d="m6 9 6 6 6-6" />',
+  up:'<path d="m18 15-6-6-6 6" />',
   moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />'
 };
 const THEME_KEY="mymm_theme";
@@ -200,12 +202,15 @@ function dash(){
   if(cut)v=v.filter(x=>x.visit_date>=cut);
   if(S.fv)v=v.filter(x=>x.volunteer_id===S.fv);
   if(S.fp)v=v.filter(x=>x.person_id===S.fp);
+  if(S.ft)v=v.filter(x=>(x.visit_type||"")===S.ft);
   const s=stats(),plural=(n,a,b)=>n===1?a:b;
   const sum=s.n?`${s.n} ${plural(s.n,"visit","visits")} ${when}. ${s.vols} ${plural(s.vols,"volunteer","volunteers")} reached ${s.ppl} ${plural(s.ppl,"person","people")}.`:`No visits ${when}.`;
+  const nf=(S.fv?1:0)+(S.fp?1:0)+(S.ft?1:0);
+  const typeOpts=[...new Set([...S.types.map(t=>t.name),...S.visits.map(x=>x.visit_type).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"}));
   const opt=(arr,sel)=>`<option value="">Everyone</option>`+arr.map(o=>`<option value="${esc(o.id)}" ${o.id===sel?"selected":""}>${esc(o.name)}</option>`).join("");
   let body="";
   if(!v.length){
-    body=(S.fv||S.fp)?`<div class="empty">No visits match these filters.<br><button class="btn" id="clearf">Clear filters</button></div>`
+    body=(S.fv||S.fp||S.ft)?`<div class="empty">No visits match these filters.<br><button class="btn" id="clearf">Clear filters</button></div>`
       :S.visits.length?`<div class="empty">No visits ${when}.<br><button class="btn" data-days="0">Show all</button></div>`
       :`<div class="empty">No visits yet.<br><button class="btn pri" data-t="sched">Connect</button></div>`;
   }else{
@@ -220,10 +225,12 @@ function dash(){
     }).join("");
   }
   return `<div class="panel flush"><div class="panel-h"><h2>Recent visits</h2><p class="sum">${esc(sum)}</p></div>
-  <div class="seg" role="group" aria-label="Time period" style="padding:16px 20px 0;margin:0">${[[30,"30 days"],[60,"60 days"],[90,"90 days"],[0,"All"]].map(([d,l])=>`<button class="btn sm ${S.days===d?"on":""}" data-days="${d}" aria-pressed="${S.days===d}">${l}</button>`).join("")}</div>
-  <div class="filters"><div><label for="fv">Volunteer</label><select id="fv">${opt(S.vols,S.fv)}</select></div>
-  <div><label for="fp">Person visited</label><select id="fp">${opt(S.people,S.fp)}</select></div>
-  ${S.fv||S.fp?`<button class="btn quiet" id="clearf">Clear</button>`:"<span></span>"}</div>${body}</div>`;
+  <div class="seg" role="group" aria-label="Time period" style="padding:16px 20px ${S.more?0:16}px;margin:0">${[[30,"30 days"],[60,"60 days"],[90,"90 days"],[0,"All"]].map(([d,l])=>`<button class="btn sm ${S.days===d?"on":""}" data-days="${d}" aria-pressed="${S.days===d}">${l}</button>`).join("")}<button class="btn quiet sm more" data-more aria-expanded="${S.more}" aria-controls="filt">${S.more?"Less":"More"}${!S.more&&nf?` · ${nf}`:""} ${ic(S.more?"up":"down")}</button></div>
+  ${S.more?`<div class="filters" id="filt"><div><label for="fp">Person visited</label><select id="fp">${opt(S.people,S.fp)}</select></div>
+  <div><label for="ft">Visit type</label><select id="ft"><option value="">Any type</option>${typeOpts.map(n=>`<option value="${esc(n)}" ${n===S.ft?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+  <div><label for="fv">Volunteer</label><select id="fv">${opt(S.vols,S.fv)}</select></div>
+  ${nf?`<button class="btn quiet clr" id="clearf">Clear filters</button>`:""}</div>`:""}
+  ${body}</div>`;
 }
 
 const linkify=s=>esc(s).replace(/(https?:\/\/[^\s<]*[^\s<.,;:!?)\]])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -316,7 +323,8 @@ document.addEventListener("click",async e=>{
   if(a&&a.id==="signout"){e.preventDefault();await sb.auth.signOut();return}
   const t=e.target.closest("button");if(!t)return;
   if(t.id==="cancellogin"){S.tab="dash";return render()}
-  if(t.id==="clearf"){S.fv="";S.fp="";return render()}
+  if(t.id==="clearf"){S.fv="";S.fp="";S.ft="";return render()}
+  if(t.dataset.more!==undefined){S.more=!S.more;return render()}
   if(t.dataset.days!==undefined){S.days=Number(t.dataset.days);return render()}
   if(t.dataset.t){S.tab=t.dataset.t;S.editing=null;S.editingVisit=null;S.annOpen=null;return render()}
   if(t.dataset.ann){S.annOpen=t.dataset.ann;render();return window.scrollTo(0,0)}
@@ -442,6 +450,7 @@ document.addEventListener("click",async e=>{
 document.addEventListener("change",e=>{
   if(e.target.id==="fv"){S.fv=e.target.value;render()}
   if(e.target.id==="fp"){S.fp=e.target.value;render()}
+  if(e.target.id==="ft"){S.ft=e.target.value;render()}
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="ap"||e.target.id==="ep"){const v=typePhone(e.target.value);if(v!==e.target.value)e.target.value=v}
