@@ -230,16 +230,15 @@ const linkify=s=>esc(s).replace(/(https?:\/\/[^\s<]*[^\s<.,;:!?)\]])/g,'<a href=
 const longDate=s=>{const x=new Date(s+"T12:00:00");return isNaN(x)?String(s):x.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})};
 function announcements(){
   const open=S.annOpen&&S.anns.find(a=>a.id===S.annOpen);
-  if(open)return `<div class="panel"><button class="btn quiet back" data-annback>${ic("back")} All news</button>
-  <p class="adate">${esc(longDate(open.ann_date))}</p><h2 class="atitle">${esc(open.subject)}</h2>
+  if(open)return `<div class="panel">
+  <p class="adate" style="margin-top:0">${esc(longDate(open.ann_date))}</p><h2 class="atitle">${esc(open.subject)}</h2>
   ${open.body&&open.body.trim()?`<div class="annbody">${linkify(open.body)}</div>`:`<p class="sum">No further details.</p>`}
   <div class="actions"><button class="btn" data-annback>${ic("back")} All news</button></div></div>`;
   let last="";
   const rows=S.anns.map(a=>{
     const d=dparts(a.ann_date),head=d.month!==last?`<div class="month">${esc(d.month)}</div>`:"";last=d.month;
-    const pre=String(a.body||"").replace(/\s+/g," ").trim();
     return head+`<div class="item ann"><div class="dchip" aria-hidden="true"><div><i>${esc(d.mon)}</i><b>${esc(d.day)}</b></div></div>
-    <div><button class="linkbtn" data-ann="${esc(a.id)}">${esc(a.subject)}</button>${pre?`<div class="note clamp">${esc(pre)}</div>`:""}
+    <div><button class="linkbtn" data-ann="${esc(a.id)}">${esc(a.subject)}</button>
     <button class="cta" data-ann="${esc(a.id)}" aria-label="Read news: ${esc(a.subject)}">Read more ${ic("chev")}</button></div></div>`}).join("");
   return `<div class="panel flush"><div class="panel-h"><h2>News</h2></div>${rows||`<div class="empty">No news yet.</div>`}</div>`;
 }
